@@ -20,3 +20,48 @@ Install Logic 2 software and upload the provided file. We see our captured signa
 
 Opening up the terminal under the 'Data' panel, the flag is revealed here (together with a nice ASCII art of a satellite dish!)
 ![alt text](Images/image-6.png)
+
+
+
+# HTB Very Easy: Low Logic 
+
+We are provided with a circuit diagram and a csv file of a sequence of bit combinations for each of the 4 inputs IN0, IN1, IN2, IN3 shown in the diagram. 
+
+![alt text](Images/chip.jpg)
+
+If you know how NPN transistor works, this should be a very simple challenge. I did not, so I had to go find out what it does. Will not go into detail here because i'm still not sure how this works. But specific to this challenge, we have 2 sets of 2 NPN in series: 1 set from IN0 and IN1, and the other from IN2 and IN3. Thus, for each set, it requires that both inputs are HIGH (1) to output a 1. Each set's output is routed individually to another NPN transistor before reaching OUT0. This gives us the following logic for OUT0: (IN0 && IN1) || (IN2 && IN3)
+
+Write a short script to get the binary string for OUT0:
+![alt text](Images/image-12.png)
+
+Printing as ASCII give us the flag. 
+
+
+# HTB Very Easy: Espresso
+
+Honestly, I didn't know how to do, so I referred to another [writeup](https://medium.com/@kmsedition/expresso-ctf-htb-d47a7eadd02a). 
+Still, it took me 1 hour to install the software, only to realise I installed the wrong thing. 
+Anyway. 
+
+The challenge gives a firmware.bin file. Running strings on it and scrolling through the text, there's a bunch of commands, errors and code, but what stood out is this line: "Buy the real hardware, or perhaps try to emulate it ;)". How to emulate? Here I get stuck, so I searched for writeup for help. All contents below are adapted from that writeup linked above, and all credits go to the author. 
+
+The device we need to emulate is ESP32, which we also know from the contents of firmware.bin. To do this, we need to install a software called QEMU. 
+* Install build dependencies on Ubuntu/WSL: sudo apt update && sudo apt install -y build-essential git ninja-build python3-venv pkg-config \ libgcrypt-dev libglib2.0-dev libpixman-1-dev libsdl2-dev libslirp-dev zlib1g-dev
+
+* Clone espressif's QEMU fork: git clone https://github.com/espressif/qemu.git esp32-qemu
+    * NOTE: Don't be dumb like me and go install the whole standard upstream QEMU and waste 1h of compute to compile 6093 files
+
+* Configure: ./configure --prefix=/<your_path>/qemu --target-list=xtensa-softmmu --enable-gcrypt --enable-slirp --disable-docs --disable-werror 
+(Had to run with --disable-werror due to warnings popping up that became hard errors for some reason)
+
+* Build and install: ninja -C build install
+
+* Export to PATH: export PATH="<your_path>/qemu/bin:$PATH" 
+
+
+After qemu installation is successful, this is the command the writeup used to emulate the firmware:
+qemu-system-xtensa -nographic -machine esp32 -drive file=firmware.bin,if=mtd,format=raw -serial mon:stdio
+
+The flag is displayed around the last few lines of the emulator output. 
+
+ 
