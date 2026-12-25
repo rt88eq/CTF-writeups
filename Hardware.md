@@ -65,3 +65,34 @@ qemu-system-xtensa -nographic -machine esp32 -drive file=firmware.bin,if=mtd,for
 The flag is displayed around the last few lines of the emulator output. 
 
  
+# HTB Very Easy: Debugging Interface 
+Yet another challenge involving the use of Logic 2! 
+Standard procedure for solving, this time the signals are from Channel 0. Inspecting the waveform, the bit period can be identified to be 32.04 microsecs (Smallest division between 2 HIGH signals). We can then obtain the baud rate = 1/(32.04 * 10^-6) = 31250. 
+(It's not one of the common baud rates this time, so we have to calculate from the wave itself).
+
+Opening up Analyzer to Async Serial, we can observe the flag in plain sight. 
+
+![alt text](Images/image-13.png)
+
+
+
+# HTB Easy: Wander
+
+Challenge description: My uncle isn't allowing me to print documents. He's off to vacation and I need a PIN to unlock this printer. All I found is a web server where this printer is managed from. Can you help me with this situation ?
+
+Start the challenge instance and access the web server. Navigating to "Job Controls" tab, we see that we can send input "@PJL INFO ID". Searching, PJL stands for Printer Job Language. You can find a PJL manual [here](https://developers.hp.com/system/files/attachments/PJLReference%282003%29_0.pdf). 
+
+Looking at Appendix B (PJL Command Summary) of the above manual, the first command that we can try is FSDIRLIST (lists directories at a specified location.) 
+
+Running the command @PJL FSDIRLIST NAME="0:" ENTRY=1, the page displays:
+![alt text](Images/image-14.png)
+
+We can move up the directories with @PJL FSDIRLIST NAME="0/../..:" ENTRY=1:
+![alt text](Images/image-15.png)". 
+
+I was not sure what to do here, so I tried the FSDOWNLOAD command but to no avail. 
+Trying the UPLOAD command, it seems to print out job information. 
+Run: @PJL FSUPLOAD NAME="0/../../home/default/readyjob SIZE=457"
+![alt text](Images/image-16.png)
+
+Obtained the flag. 
