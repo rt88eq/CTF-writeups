@@ -29,3 +29,16 @@ Running the script, we obtain the flag.
 
 (I have yet to find out how to directly reverse the rand()'s output to get the seed. Hmm.)
 
+
+
+# idktheCTF Very Easy: optimization0
+
+The solve is a straightforward XOR. Just a note to self about sprintf:
+![alt text](Images/image-17.png)
+
+"sprintf() function allows you to create strings with specified formats, similar to printf(), but instead of printing to the standard output, it stores the resulting string in a character array provided by the user." [Sprintf function](https://www.tutorialspoint.com/c_standard_library/c_function_sprintf.htm)
+
+Example, this following usage converts each XOR result into 2 hex chars. 
+![alt text](Images/image-18.png)
+
+Thus, the solve script need to convert back to bytes first. 
